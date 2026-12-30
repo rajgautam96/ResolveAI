@@ -89,6 +89,7 @@ export async function api(path,options={}) {
   s.documents=s.documents.filter(d=>d.id!==Number(path.split('/')[2]));save(s);return null;
  }
  if(path==='/chat') {
+  if(s.user.role!=='EMPLOYEE') throw new Error('Permission denied.');
   const words=x=>new Set(x.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2&&!['the','and','for','with','my','not','can','you','is','this'].includes(w)));
   const q=words(b.question);
   const ranked=s.documents.map(d=>({d,score:[...q].filter(w=>words(d.title+' '+d.content).has(w)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);

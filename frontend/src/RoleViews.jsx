@@ -1,6 +1,6 @@
 import React from 'react';
 import {ArrowRight,BriefcaseBusiness,CheckCircle2,Clock3,Headphones,Inbox,LifeBuoy,ShieldCheck,Sparkles,Ticket,UserRound,UsersRound,AlertTriangle,Plus} from 'lucide-react';
-import Orbit from './Orbit';
+import WorkspaceVisual from './WorkspaceVisual';
 
 export const roles={
  EMPLOYEE:{label:'Employee',slug:'employee',icon:UserRound,description:'Raise requests and track your own tickets.'},
@@ -31,7 +31,7 @@ export function EmployeeHome({user,tickets,go,openNew,ticketTable,prompt,openQue
  const resolved=tickets.length-open;
  return <>
   <div className="pageheading"><div><div className="eyebrow"><span className="goldline"/> EMPLOYEE PORTAL</div><h1>My support workspace</h1></div><button className="secondary" onClick={openNew}><Plus size={17}/> New request</button></div>
-  <section className="hero"><div className="stars"/><div className="heroText"><div className="heroTag"><Sparkles size={14}/> EMPLOYEE SELF-SERVICE</div><h2>How can we help,<br/><em>{user.name.split(' ')[0]}?</em></h2><p>Find IT guidance or submit a request to your support team.</p><button className="primary" onClick={()=>go('AI assistant')}><Sparkles size={16}/> Ask ResolveAI <ArrowRight size={16}/></button></div><Orbit/></section>
+  <section className="hero"><div className="stars"/><div className="heroText"><div className="heroTag"><Sparkles size={14}/> EMPLOYEE SELF-SERVICE</div><h2>How can we help,<br/><em>{user.name.split(' ')[0]}?</em></h2><p>Find IT guidance or submit a request to your support team.</p><button className="primary" onClick={()=>go('AI assistant')}><Sparkles size={16}/> Ask ResolveAI <ArrowRight size={16}/></button></div><WorkspaceVisual/></section>
   <div className="sectionlabel">My requests <span>Personal activity</span></div>
   <div className="rolemetrics">{[['Active requests',open,Inbox,'blue'],['Resolved requests',resolved,CheckCircle2,'green']].map(([l,n,I,c])=><button className="metric panel" key={l} onClick={()=>openQueue(l==='Resolved requests'?'RESOLVED':'ALL')}><div className={'metricicon '+c}><I size={19}/></div><div className="metricvalue">{n}</div><div className="metriclabel">{l}</div></button>)}</div>
   <section className="panel rolequeue"><div className="panelhead"><div><div className="eyebrow">YOUR ACTIVITY</div><h2>My recent tickets</h2></div><button className="textbtn" onClick={()=>go('Tickets')}>View my tickets <ArrowRight size={15}/></button></div>{ticketTable(tickets.slice(0,5))}</section>
@@ -45,10 +45,10 @@ export function AgentHome({user,tickets,go,ticketTable,openQueue}){
  const ordered=[...active].sort((a,b)=>Number(['HIGH','URGENT'].includes(b.priority))-Number(['HIGH','URGENT'].includes(a.priority)));
  return <>
   <div className="pageheading"><div><div className="eyebrow"><span className="goldline"/> SUPPORT OPERATIONS</div><h1>Agent workspace</h1></div><button className="secondary" onClick={()=>go('Tickets')}><Ticket size={16}/> Open queue</button></div>
-  <section className="hero"><div className="stars"/><div className="heroText"><div className="heroTag"><Headphones size={14}/> AGENT CONSOLE</div><h2>Incident response<br/><em>workspace.</em></h2><p>Review your assigned and unassigned tickets, investigate issues and record resolutions.</p><button className="primary" onClick={()=>go('Tickets')}>Review ticket queue <ArrowRight size={16}/></button></div><Orbit/></section>
+  <section className="hero"><div className="stars"/><div className="heroText"><div className="heroTag"><Headphones size={14}/> AGENT CONSOLE</div><h2>Incident response<br/><em>workspace.</em></h2><p>Review your assigned and unassigned tickets, investigate issues and record resolutions.</p><button className="primary" onClick={()=>go('Tickets')}>Review ticket queue <ArrowRight size={16}/></button></div><WorkspaceVisual/></section>
   <div className="sectionlabel">Queue health <span>{user.name}</span></div>
   <div className="rolemetrics">{[['Active in queue',active.length,Inbox,'blue'],['In progress',active.filter(t=>t.status==='IN_PROGRESS').length,Clock3,'gold'],['High priority',urgent.length,AlertTriangle,'rose']].map(([l,n,I,c])=><button className="metric panel" key={l} onClick={()=>openQueue(l==='In progress'?'IN_PROGRESS':'ALL',l==='High priority'?'HIGH_PLUS':'ALL')}><div className={'metricicon '+c}><I size={19}/></div><div className="metricvalue">{n}</div><div className="metriclabel">{l}</div></button>)}</div>
   <section className="panel rolequeue"><div className="panelhead"><div><div className="eyebrow">AGENT QUEUE</div><h2>Active incidents</h2></div><button className="textbtn" onClick={()=>go('Tickets')}>View queue <ArrowRight size={15}/></button></div>{ticketTable(ordered.slice(0,8))}</section>
-  <div className="topicbuttons"><button className="secondary" onClick={()=>go('Knowledge base')}><BriefcaseBusiness size={16}/> Browse knowledge base</button><button className="secondary" onClick={()=>go('AI assistant')}><Sparkles size={16}/> Troubleshoot with AI</button></div>
+  <div className="topicbuttons"><button className="secondary" onClick={()=>go('Knowledge base')}><BriefcaseBusiness size={16}/> Browse knowledge base</button><button className="secondary" onClick={()=>openQueue('IN_PROGRESS')}><Clock3 size={16}/> In-progress tickets</button></div>
  </>
 }

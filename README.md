@@ -15,8 +15,8 @@ An IT helpdesk workspace with a celestial navy and gold interface. The Java 21 s
 
 The sign-in screen offers Employee, Support agent and Administrator workspaces. In the browser demo, choose a role and enter its sample workspace. With the Java API connected, sign in with an account for that role.
 
-- Employee: personal dashboard, own tickets, knowledge base and assistant.
-- Agent: assigned and unassigned ticket queue, incident triage, resolution and knowledge search.
+- Employee: personal dashboard, own tickets, knowledge base and AI assistant.
+- Agent: assigned and unassigned ticket queue, incident triage, resolution and knowledge search. The AI assistant is available only to employees.
 - Admin: organization-wide dashboard, all tickets, knowledge management and reports.
 
 Each workspace has its own URL fragment such as `#/employee/overview`, `#/agent/overview` or `#/admin/overview`. The backend enforces ticket visibility and staff permissions. The browser-only demo simulates roles and is unsuitable for real data.
@@ -70,7 +70,7 @@ For a public backend set `DEMO_ENABLED=false`, configure a strong `ADMIN_EMAIL` 
 | GET, POST | /api/tickets | Signed in |
 | PATCH | /api/tickets/{id} | Staff |
 | GET | /api/similar?q=VPN | Signed in, scoped to visible tickets |
-| POST | /api/chat | Signed in |
+| POST | /api/chat | Employee |
 | GET | /api/documents | Signed in |
 | POST, DELETE | /api/documents, /api/documents/{id} | Admin |
 | POST | /api/users | Admin |

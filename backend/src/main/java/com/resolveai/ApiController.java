@@ -52,7 +52,8 @@ class ApiController {
         return service.update(current(a),id,r.status(),r.priority(),r.resolution(),r.assigneeId());
     }
     record Question(String question) {}
-    @PostMapping("/chat") AiService.Answer chat(@RequestBody Question r) {
+    @PostMapping("/chat") AiService.Answer chat(Authentication a,@RequestBody Question r) {
+        if(current(a).role!=Role.EMPLOYEE) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         if(r.question()==null || r.question().isBlank() || r.question().length()>2000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         return ai.answer(r.question());
     }

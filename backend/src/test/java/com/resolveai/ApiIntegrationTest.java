@@ -24,6 +24,12 @@ class ApiIntegrationTest {
         mvc.perform(get("/api/tickets")).andExpect(status().isUnauthorized());
         String employee=token("employee@resolveai.demo");
         String admin=token("admin@resolveai.demo");
+        String agent=token("agent@resolveai.demo");
+        for(String staff : new String[]{admin,agent}) {
+            mvc.perform(post("/api/chat").header("Authorization","Bearer "+staff)
+                .contentType("application/json").content("{\"question\":\"VPN\"}"))
+                .andExpect(status().isForbidden());
+        }
         String body=mvc.perform(post("/api/tickets").header("Authorization","Bearer "+employee)
             .contentType("application/json").content("{\"title\":\"VPN test\",\"description\":\"VPN not connecting\"}"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.category").value("NETWORK"))
