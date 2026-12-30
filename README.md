@@ -11,6 +11,16 @@ An IT helpdesk workspace with a celestial navy and gold interface. The Java 21 s
 - Grounded support answers with source titles, optional Spring AI tool calling and optional pgvector embedding retrieval
 - Local browser demo with persistent sample data, clearly marked in the interface
 
+## Role workspaces
+
+The sign-in screen offers Employee, Support agent and Administrator workspaces. In the browser demo, choose a role and enter its sample workspace. With the Java API connected, sign in with an account for that role.
+
+- Employee: personal dashboard, own tickets, knowledge base and assistant.
+- Agent: assigned and unassigned ticket queue, incident triage, resolution and knowledge search.
+- Admin: organization-wide dashboard, all tickets, knowledge management and reports.
+
+Each workspace has its own URL fragment such as `#/employee/overview`, `#/agent/overview` or `#/admin/overview`. The backend enforces ticket visibility and staff permissions. The browser-only demo simulates roles and is unsuitable for real data.
+
 ## Run the full stack with Docker
 
 Install Docker with Compose, then run

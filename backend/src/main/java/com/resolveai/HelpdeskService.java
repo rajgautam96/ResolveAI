@@ -29,8 +29,17 @@ class HelpdeskService {
         if(u.role!=Role.ADMIN) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
     List<TicketView> list(AppUser u) {
-        return (u.role==Role.EMPLOYEE ? tickets.findByRequesterIdOrderByCreatedAtDesc(u.id) : tickets.findAllByOrderByCreatedAtDesc())
-                .stream().map(this::view).toList();
+        return visibleTickets(u).stream().map(this::view).toList();
+    }
+    List<Ticket> visibleTickets(AppUser u) {
+        if(u.role==Role.EMPLOYEE) return tickets.findByRequesterIdOrderByCreatedAtDesc(u.id);
+        var all=tickets.findAllByOrderByCreatedAtDesc();
+        if(u.role==Role.AGENT) return all.stream().filter(t->t.assigneeId==null || t.assigneeId.equals(u.id)).toList();
+        return all;
+    }
+    void requireTicketAccess(AppUser u,Ticket t) {
+        if(u.role==Role.AGENT && t.assigneeId!=null && !t.assigneeId.equals(u.id))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
     static Category classify(String text) {
         String s=text.toLowerCase(Locale.ROOT);
@@ -55,13 +64,14 @@ class HelpdeskService {
         t.title=title.trim(); t.description=description.trim(); t.category=classify(title+" "+description);
         t.priority=prioritize(title+" "+description); t.status=TicketStatus.OPEN;
         t.requesterId=u.id; t.requesterName=u.name; t.createdAt=Instant.now(); t.updatedAt=t.createdAt;
-        users.findByRoleIn(List.of(Role.AGENT,Role.ADMIN)).stream().findFirst().ifPresent(a->{t.assigneeId=a.id; t.assigneeName=a.name;});
+        users.findByRoleIn(List.of(Role.AGENT,Role.ADMIN)).stream().sorted(Comparator.comparingInt(a->a.role==Role.AGENT?0:1)).findFirst().ifPresent(a->{t.assigneeId=a.id; t.assigneeName=a.name;});
         return view(tickets.save(t));
     }
     @Transactional
     TicketView update(AppUser u,Long id,TicketStatus status,Priority priority,String resolution,Long assigneeId) {
         requireStaff(u);
         Ticket t=tickets.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+        requireTicketAccess(u,t);
         if(resolution!=null && resolution.length()>8000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         if(status==TicketStatus.RESOLVED && (resolution==null || resolution.isBlank()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Resolution is required");
@@ -99,8 +109,7 @@ class HelpdeskService {
     record Similar(Long id,String title,String resolution) {}
     List<Similar> similar(AppUser u,String query) {
         // Employees can only see their own resolved tickets.
-        return (u.role==Role.EMPLOYEE?tickets.findByRequesterIdOrderByCreatedAtDesc(u.id):tickets.findAllByOrderByCreatedAtDesc())
-            .stream().filter(t->t.status==TicketStatus.RESOLVED)
+        return visibleTickets(u).stream().filter(t->t.status==TicketStatus.RESOLVED)
             .map(t->Map.entry(t,relevance(query,t.title+" "+t.description)))
             .filter(e->e.getValue()>0).sorted(Map.Entry.<Ticket,Double>comparingByValue().reversed())
             .limit(3).map(e->new Similar(e.getKey().id,e.getKey().title,e.getKey().resolution)).toList();

@@ -36,7 +36,10 @@ function read() {
 function save(s){localStorage.setItem(storageKey,JSON.stringify(s));}
 const base=import.meta.env.VITE_API_URL?.replace(/\/$/,'');
 export const isDemo=!base;
-export function initialUser(){return isDemo?read().user:null;}
+export function initialUser(){
+ if(!isDemo || !sessionStorage.getItem('resolveai-demo-session')) return null;
+ return read().user;
+}
 export async function api(path,options={}) {
  if(!isDemo) {
   const token=sessionStorage.getItem('resolveai-token');
@@ -55,7 +58,11 @@ export async function api(path,options={}) {
  if(!s.user) throw new Error('Please sign in.');
  if(path==='/me') return s.user;
  if(path==='/staff'&&s.user.role!=='EMPLOYEE') return [demoUsers.AGENT,demoUsers.ADMIN];
- if(path==='/tickets' && method==='GET') return s.user.role==='EMPLOYEE'?s.tickets.filter(t=>t.requesterName===s.user.name):s.tickets;
+ if(path==='/tickets' && method==='GET') {
+  if(s.user.role==='EMPLOYEE') return s.tickets.filter(t=>t.requesterName===s.user.name);
+  if(s.user.role==='AGENT') return s.tickets.filter(t=>!t.assigneeName||t.assigneeName===s.user.name);
+  return s.tickets;
+ }
  if(path==='/tickets' && method==='POST') {
   if(!b.title?.trim()||!b.description?.trim()) throw new Error('Title and description are required.');
   const t={id:Math.max(1000,...s.tickets.map(t=>t.id))+1,title:b.title.trim(),description:b.description.trim(),...classify(b.title+' '+b.description),status:'OPEN',requesterName:s.user.name,assigneeName:'Sam Rivera',createdAt:new Date().toISOString()};
@@ -63,7 +70,7 @@ export async function api(path,options={}) {
  }
  if(path.startsWith('/tickets/')&&method==='PATCH') {
   if(s.user.role==='EMPLOYEE') throw new Error('Permission denied.');
-  const t=s.tickets.find(t=>t.id===Number(path.split('/')[2]));
+  const t=s.tickets.find(t=>t.id===Number(path.split('/')[2])&&(s.user.role==='ADMIN'||!t.assigneeName||t.assigneeName===s.user.name));
   if(!t) throw new Error('Ticket not found.');
   if(b.status==='RESOLVED'&&!b.resolution?.trim()) throw new Error('Resolution is required.');
   if(b.assigneeId) {const assignee=Object.values(demoUsers).find(u=>u.id===Number(b.assigneeId));if(!assignee||assignee.role==='EMPLOYEE') throw new Error('Invalid assignee.');t.assigneeName=assignee.name;}
@@ -89,7 +96,7 @@ export async function api(path,options={}) {
  }
  if(path.startsWith('/similar?')) {
   const q=new URLSearchParams(path.split('?')[1]).get('q')?.toLowerCase()||'';
-  return s.tickets.filter(t=>t.status==='RESOLVED'&&t.title.toLowerCase().split(' ').some(w=>w.length>3&&q.includes(w))&&(s.user.role!=='EMPLOYEE'||t.requesterName===s.user.name)).map(t=>({id:t.id,title:t.title,resolution:t.resolution}));
+  return s.tickets.filter(t=>t.status==='RESOLVED'&&t.title.toLowerCase().split(' ').some(w=>w.length>3&&q.includes(w))&&(s.user.role==='ADMIN'||(s.user.role==='EMPLOYEE'?t.requesterName===s.user.name:(!t.assigneeName||t.assigneeName===s.user.name)))).map(t=>({id:t.id,title:t.title,resolution:t.resolution}));
  }
  throw new Error('Unsupported operation.');
 }
