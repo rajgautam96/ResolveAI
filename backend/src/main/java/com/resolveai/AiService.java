@@ -39,6 +39,6 @@ class AiService {
                 if(answer!=null && !answer.isBlank()) return new Answer(answer,sources,true);
             } catch(RuntimeException ignored) { /* Return retrieved guidance if the model is unavailable. */ }
         }
-        return new Answer("From the knowledge base:\n\n"+docs.getFirst().title+"\n"+docs.getFirst().content,sources,false);
+        return new Answer("From the knowledge base:\n\n"+docs.getFirst().title+"\n"+docs.getFirst().content,List.of(new Source(docs.getFirst().id,docs.getFirst().title)),false);
     }
 }

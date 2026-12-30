@@ -85,7 +85,7 @@ export async function api(path,options={}) {
   const words=x=>new Set(x.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2&&!['the','and','for','with','my','not','can','you','is','this'].includes(w)));
   const q=words(b.question);
   const ranked=s.documents.map(d=>({d,score:[...q].filter(w=>words(d.title+' '+d.content).has(w)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
-  return {answer:ranked.length?'From the knowledge base:\n\n'+ranked[0].d.title+'\n'+ranked[0].d.content:"I couldn't find a matching article. Create a ticket for the IT team.",sources:ranked.map(({d})=>({id:d.id,title:d.title})),generated:false};
+  return {answer:ranked.length?'From the knowledge base:\n\n'+ranked[0].d.title+'\n'+ranked[0].d.content:"I couldn't find a matching article. Create a ticket for the IT team.",sources:ranked.slice(0,1).map(({d})=>({id:d.id,title:d.title})),generated:false};
  }
  if(path.startsWith('/similar?')) {
   const q=new URLSearchParams(path.split('?')[1]).get('q')?.toLowerCase()||'';
