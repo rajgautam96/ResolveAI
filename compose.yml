@@ -1,0 +1,38 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: resolveai
+      POSTGRES_USER: resolve
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdevonly}
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U resolve -d resolveai"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - resolve-data:/var/lib/postgresql/data
+  backend:
+    build: ./backend
+    ports: ["8080:8080"]
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/resolveai
+      DATABASE_USER: resolve
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-localdevonly}
+      DEMO_ENABLED: "true"
+      CORS_ORIGIN: http://localhost:5173
+      AI_ENABLED: ${AI_ENABLED:-false}
+      VECTOR_ENABLED: ${VECTOR_ENABLED:-false}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-unused}
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8080
+    ports: ["5173:80"]
+    depends_on: [backend]
+volumes:
+  resolve-data:
